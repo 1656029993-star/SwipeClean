@@ -1,0 +1,30 @@
+name: SwipeClean
+options:
+  bundleIdPrefix: com.swipeclean
+  deploymentTarget:
+    iOS: "16.0"
+  defaultConfig: Release
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    GENERATE_INFOPLIST_FILE: NO
+    INFOPLIST_FILE: SwipeClean/Info.plist
+
+targets:
+  SwipeClean:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SwipeClean
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.swipeclean.app
+        PRODUCT_NAME: SwipeClean
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
