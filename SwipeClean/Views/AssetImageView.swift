@@ -1,38 +1,56 @@
 import Photos
 import SwiftUI
+import UIKit
 
 struct AssetImageView: View {
     let asset: PHAsset
     let targetSize: CGSize
     let contentMode: PHImageContentMode
+    let backgroundColor: Color
 
     @EnvironmentObject private var library: PhotoLibraryManager
     @State private var image: UIImage?
+    @State private var loadedAssetID: String = ""
     @State private var requestID: PHImageRequestID = PHInvalidImageRequestID
 
     init(
         asset: PHAsset,
-        targetSize: CGSize = CGSize(width: 900, height: 1200),
-        contentMode: PHImageContentMode = .aspectFill
+        targetSize: CGSize = CGSize(width: 720, height: 960),
+        contentMode: PHImageContentMode = .aspectFit,
+        backgroundColor: Color = Color(uiColor: .secondarySystemBackground)
     ) {
         self.asset = asset
         self.targetSize = targetSize
         self.contentMode = contentMode
+        self.backgroundColor = backgroundColor
     }
 
     var body: some View {
-        ZStack {
-            Color(uiColor: .secondarySystemBackground)
-            if let image = image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                ProgressView()
-                    .tint(.secondary)
+        GeometryReader { geo in
+            ZStack {
+                backgroundColor
+
+                if let image = image {
+                    if contentMode == .aspectFit {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                    } else {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
+                    }
+                } else {
+                    ProgressView()
+                        .tint(.secondary)
+                }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
         }
-        .clipped()
         .onAppear {
             loadImage()
         }
@@ -45,15 +63,24 @@ struct AssetImageView: View {
     }
 
     private func loadImage() {
+        let expectedID = asset.localIdentifier
+        if loadedAssetID == expectedID && image != nil {
+            return
+        }
+
         cancelRequest()
+        if loadedAssetID != expectedID {
+            image = nil
+            loadedAssetID = expectedID
+        }
+
         let options = PHImageRequestOptions()
         options.deliveryMode = .opportunistic
         options.resizeMode = .fast
         options.isNetworkAccessAllowed = true
 
-        let scale = UIScreen.main.scale
+        let scale = min(UIScreen.main.scale, 3.0)
         let pixelSize = CGSize(width: targetSize.width * scale, height: targetSize.height * scale)
-        let expectedID = asset.localIdentifier
 
         requestID = library.imageManager.requestImage(
             for: asset,

@@ -11,9 +11,8 @@ struct FilmstripView: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 6) {
-                    // Window around currentIndex so huge libraries stay silky smooth
-                    let windowStart = max(0, currentIndex - 30)
-                    let windowEnd = min(assets.count, currentIndex + 35)
+                    let windowStart = max(0, currentIndex - 25)
+                    let windowEnd = min(assets.count, currentIndex + 30)
                     ForEach(windowStart..<windowEnd, id: \.self) { idx in
                         let asset = assets[idx]
                         let isCurrent = idx == currentIndex
@@ -24,10 +23,11 @@ struct FilmstripView: View {
                             ZStack(alignment: .topTrailing) {
                                 AssetImageView(
                                     asset: asset,
-                                    targetSize: CGSize(width: 60, height: 60),
+                                    targetSize: CGSize(width: 72, height: 72),
                                     contentMode: .aspectFill
                                 )
                                 .frame(width: 42, height: 42)
+                                .clipped()
                                 .cornerRadius(8)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 8)
@@ -44,6 +44,7 @@ struct FilmstripView: View {
                                         .padding(3)
                                 }
                             }
+                            .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain)
                         .id(idx)
@@ -52,7 +53,7 @@ struct FilmstripView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
             }
-            .frame(height: 52)
+            .frame(height: 54)
             .onChange(of: currentIndex) { newIdx in
                 withAnimation(.easeInOut(duration: 0.2)) {
                     proxy.scrollTo(newIdx, anchor: .center)

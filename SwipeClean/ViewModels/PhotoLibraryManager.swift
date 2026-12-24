@@ -44,6 +44,7 @@ final class PhotoLibraryManager: ObservableObject {
     let imageManager = PHCachingImageManager()
     private var toastTask: Task<Void, Never>?
     private var albumLookup: [String: Set<String>] = [:]
+    private var inFlightSizeIDs: Set<String> = []
 
     // MARK: - Computed Views
     var filteredAssets: [PHAsset] {
@@ -212,17 +213,14 @@ final class PhotoLibraryManager: ObservableObject {
     }
 
     // MARK: - Asset File Size Caching
-    func fileSizeBytes(for asset: PHAsset) -> Int64 {
-        if let cached = sizeCache[asset.localIdentifier] {
-            return cached
-        }
-        ensureSizeCached(for: asset)
-        return 0
+    func cachedFileSizeBytes(for asset: PHAsset) -> Int64 {
+        sizeCache[asset.localIdentifier] ?? 0
     }
 
     func ensureSizeCached(for asset: PHAsset) {
         let id = asset.localIdentifier
-        guard sizeCache[id] == nil else { return }
+        guard sizeCache[id] == nil, !inFlightSizeIDs.contains(id) else { return }
+        inFlightSizeIDs.insert(id)
         Task.detached(priority: .utility) {
             let resources = PHAssetResource.assetResources(for: asset)
             var total: Int64 = 0
@@ -235,6 +233,7 @@ final class PhotoLibraryManager: ObservableObject {
             }
             let finalTotal = total
             await MainActor.run {
+                self.inFlightSizeIDs.remove(id)
                 self.sizeCache[id] = finalTotal
             }
         }

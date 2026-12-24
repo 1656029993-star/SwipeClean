@@ -13,10 +13,14 @@ struct ContentView: View {
         abs(activeDragOffset.height) > abs(activeDragOffset.width) && activeDragOffset.height < -24
     }
 
+    private var isAuthorized: Bool {
+        library.authorizationStatus == .authorized || library.authorizationStatus == .limited
+    }
+
     var body: some View {
         ZStack {
             Group {
-                if library.authorizationStatus == .authorized || library.authorizationStatus == .limited {
+                if isAuthorized {
                     mainCleanerView
                 } else {
                     PermissionPromptView(status: library.authorizationStatus) {
@@ -25,7 +29,7 @@ struct ContentView: View {
                 }
             }
 
-            if showOnboarding {
+            if showOnboarding && isAuthorized {
                 OnboardingOverlayView {
                     withAnimation(.easeOut(duration: 0.22)) {
                         showOnboarding = false
@@ -38,7 +42,12 @@ struct ContentView: View {
         }
         .onAppear {
             library.checkAndLoadLibrary()
-            if !hasSeenOnboarding {
+            if isAuthorized && !hasSeenOnboarding {
+                showOnboarding = true
+            }
+        }
+        .onChange(of: library.authorizationStatus) { _ in
+            if isAuthorized && !hasSeenOnboarding {
                 showOnboarding = true
             }
         }
@@ -278,20 +287,22 @@ struct ContentView: View {
                 // Card Stack
                 ZStack {
                     if let next = library.nextAsset {
-                        let dist = min(1.0, hypot(activeDragOffset.width, activeDragOffset.height) / 140.0)
+                        let dist = min(1.0, Double(hypot(activeDragOffset.width, activeDragOffset.height)) / 140.0)
                         AssetImageView(
                             asset: next,
-                            targetSize: CGSize(width: 900, height: 1200),
-                            contentMode: .aspectFill
+                            targetSize: CGSize(width: 720, height: 960),
+                            contentMode: .aspectFit,
+                            backgroundColor: Color(white: 0.08)
                         )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .scaleEffect(0.94 + dist * 0.05)
-                        .offset(y: 10 - dist * 8)
+                        .scaleEffect(CGFloat(0.94 + dist * 0.05))
+                        .offset(y: CGFloat(10 - dist * 8))
                         .opacity(0.52 + dist * 0.38)
                         .allowsHitTesting(false)
                     }
 
-                    let bytes = library.fileSizeBytes(for: current)
+                    let bytes = library.cachedFileSizeBytes(for: current)
                     let sizeLabel = bytes > 0 ? ByteFormatter.string(fromBytes: bytes) : ""
 
                     PhotoSwipeCardView(
@@ -315,6 +326,13 @@ struct ContentView: View {
                             library.toggleFavoriteCurrent(advanceAfter: true)
                         }
                     )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .onAppear {
+                        library.ensureSizeCached(for: current)
+                    }
+                    .onChange(of: current.localIdentifier) { _ in
+                        library.ensureSizeCached(for: current)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

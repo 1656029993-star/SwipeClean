@@ -34,28 +34,33 @@ struct TrashSheetView: View {
                         LazyVGrid(columns: columns, spacing: 8) {
                             ForEach(library.trashAssets, id: \.localIdentifier) { asset in
                                 ZStack(alignment: .topTrailing) {
-                                    AssetImageView(
-                                        asset: asset,
-                                        targetSize: CGSize(width: 240, height: 240),
-                                        contentMode: .aspectFill
-                                    )
-                                    .aspectRatio(1, contentMode: .fill)
-                                    .frame(minWidth: 0, maxWidth: .infinity)
-                                    .clipped()
-                                    .cornerRadius(12)
-                                    .overlay(alignment: .bottomLeading) {
-                                        let bytes = library.fileSizeBytes(for: asset)
-                                        if bytes > 0 {
-                                            Text(ByteFormatter.string(fromBytes: bytes))
-                                                .font(.caption2.bold().monospacedDigit())
-                                                .foregroundColor(.white)
-                                                .padding(.horizontal, 6)
-                                                .padding(.vertical, 3)
-                                                .background(Color.black.opacity(0.65))
-                                                .cornerRadius(6)
-                                                .padding(6)
+                                    Color.clear
+                                        .aspectRatio(1, contentMode: .fit)
+                                        .overlay(
+                                            AssetImageView(
+                                                asset: asset,
+                                                targetSize: CGSize(width: 180, height: 180),
+                                                contentMode: .aspectFill
+                                            )
+                                        )
+                                        .clipped()
+                                        .cornerRadius(12)
+                                        .overlay(alignment: .bottomLeading) {
+                                            let bytes = library.cachedFileSizeBytes(for: asset)
+                                            if bytes > 0 {
+                                                Text(ByteFormatter.string(fromBytes: bytes))
+                                                    .font(.caption2.bold().monospacedDigit())
+                                                    .foregroundColor(.white)
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 3)
+                                                    .background(Color.black.opacity(0.65))
+                                                    .cornerRadius(6)
+                                                    .padding(6)
+                                            }
                                         }
-                                    }
+                                        .onAppear {
+                                            library.ensureSizeCached(for: asset)
+                                        }
 
                                     Button {
                                         library.restoreFromTrash(assetID: asset.localIdentifier)

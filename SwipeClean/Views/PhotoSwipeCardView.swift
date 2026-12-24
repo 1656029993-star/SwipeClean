@@ -52,9 +52,11 @@ struct PhotoSwipeCardView: View {
         ZStack {
             AssetImageView(
                 asset: asset,
-                targetSize: CGSize(width: 900, height: 1200),
-                contentMode: .aspectFill
+                targetSize: CGSize(width: 720, height: 960),
+                contentMode: .aspectFit,
+                backgroundColor: Color(white: 0.08)
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // Video indicator in center
             if asset.mediaType == .video {
