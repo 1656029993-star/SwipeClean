@@ -148,11 +148,16 @@ final class PhotoLibraryManager: ObservableObject {
                 lookup[collection.localIdentifier] = ids
             }
 
+            let fetchedAssets = fetched
+            let fetchedMonths = months
+            let fetchedAlbums = albums
+            let fetchedLookup = lookup
+
             await MainActor.run {
-                self.allAssets = fetched
-                self.availableMonths = months
-                self.userAlbums = albums
-                self.albumLookup = lookup
+                self.allAssets = fetchedAssets
+                self.availableMonths = fetchedMonths
+                self.userAlbums = fetchedAlbums
+                self.albumLookup = fetchedLookup
                 self.isLoading = false
                 self.clampCurrentIndex()
                 if let first = self.currentAsset {
@@ -228,8 +233,9 @@ final class PhotoLibraryManager: ObservableObject {
                     total = sizeNum.int64Value
                 }
             }
+            let finalTotal = total
             await MainActor.run {
-                self.sizeCache[id] = total
+                self.sizeCache[id] = finalTotal
             }
         }
     }
@@ -452,7 +458,7 @@ final class PhotoLibraryManager: ObservableObject {
     }
 
     private func hapticNotification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
-        let generator = UINotificationFeedbackGenerator(type: type)
+        let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(type)
     }
 }
