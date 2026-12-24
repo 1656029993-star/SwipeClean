@@ -19,22 +19,16 @@
 
 ## 没有 Mac 如何打包并安装到 iPhone？（Windows 适用）
 
-本工程已内置 **GitHub Actions 云端 macOS 自动打包脚本**（`.github/workflows/build-ipa.yml`），全程免费且不需要购买 Apple 开发者账号。
+本工程同时内置了 **Codemagic**（`codemagic.yaml`，**推荐、免费不排队**）和 **GitHub Actions**（`.github/workflows/build-ipa.yml`）两套云端 macOS 自动打包脚本，全程免费且不需要购买 Apple 开发者账号。
 
-### 第一步：上传代码到 GitHub 并自动生成 `.ipa`
+### 第一步：用 Codemagic 免费云端生成 `.ipa`（推荐，约 2 分钟）
 
-1. 登录 [GitHub](https://github.com)，新建一个仓库（公开或私有均可，例如命名为 `SwipeClean`）。
-2. 将本目录下的全部文件推送到该仓库的 `main` 分支：
-   ```bash
-   cd SwipeClean
-   git init -b main
-   git add .
-   git commit -m "Initial SwipeClean iOS app"
-   git remote add origin https://github.com/<你的用户名>/SwipeClean.git
-   git push -u origin main
-   ```
-3. 打开 GitHub 仓库页面的 **Actions** 标签页，等待 **Build Unsigned iOS IPA** 运行完成（约 2–3 分钟，变成绿色勾号）。
-4. 点进该次构建记录，在最下方 **Artifacts** 区域下载 `SwipeClean-iOS-IPA.zip`，解压得到 **`SwipeClean-unsigned.ipa`**。
+1. 打开 [Codemagic](https://codemagic.io/)，直接选择 **Sign up / Log in with GitHub** 登录（免费账号每月送 500 分钟 macOS M2 构建，无需绑卡）。
+2. 点击 **Add application** → 选择 **GitHub** → 选中 `SwipeClean` 仓库 → 项目类型选 **iOS App** → 点击 **Finish: Add application**。
+3. 进入应用页面后点击 **Start new build**（分支选 `main`，工作流选 **Build Unsigned iOS IPA**），等待约 2 分钟编译完成。
+4. 构建变绿后，直接点击右侧 **Artifacts** 里的 **`SwipeClean-unsigned.ipa`** 下载到电脑。
+
+> **备选方式（GitHub Actions）**：也可以在仓库的 **Actions → Build Unsigned iOS IPA → Run workflow** 触发打包，跑完后在底部 **Artifacts** 下载 `SwipeClean-iOS-IPA.zip` 并解压得到 `SwipeClean-unsigned.ipa`。
 
 ### 第二步：用 Windows 侧载安装到 iPhone（推荐 Sideloadly）
 

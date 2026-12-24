@@ -1,0 +1,39 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build Unsigned iOS IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Build unsigned iOS app
+        script: |
+          xcodebuild \
+            -project SwipeClean.xcodeproj \
+            -scheme SwipeClean \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned .ipa
+        script: |
+          mkdir -p build/Payload
+          cp -r build/Build/Products/Release-iphoneos/SwipeClean.app build/Payload/
+          cd build
+          zip -r SwipeClean-unsigned.ipa Payload
+          ls -lh SwipeClean-unsigned.ipa
+    artifacts:
+      - build/SwipeClean-unsigned.ipa
+      - /tmp/xcodebuild_logs/*.log
